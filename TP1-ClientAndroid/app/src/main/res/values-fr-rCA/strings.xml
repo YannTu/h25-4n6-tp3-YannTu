@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="NomUtilisateur">Nom d\'utilisateur</string>
+    <string name="MotPasse">Mot de passe</string>
+    <string name="ConfirmerMotPasse">Confirmer votre mot de passe</string>
+    <string name="Connexion">Connexion</string>
+    <string name="Inscription">Inscription</string>
+    <string name="DateEcheance">Date d\'échéance</string>
+    <string name="AvancementTache">Avancement de la tâche : </string>
+    <string name="TempsEcoule">Temps écoulé entre la date de création et la date d\'échéance : </string>
+    <string name="ModifAvancementTache">Modification de l\'avancement de la tâche</string>
+    <string name="ModifAvancement">Modifier l\'avancement</string>
+    <string name="NomTache">Nom de la tâche</string>
+    <string name="CreerTache">Créer la tâche</string>
+    <string name="Accueil">Accueil</string>
+    <string name="AjoutTache">Ajout de tâche</string>
+    <string name="Deconnexion">Déconnexion</string>
+    <string name="SelectionnerDate">Sélectionner la date</string>
+    <string name="SnackMessageAccueil">On va à l\'accueil!</string>
+    <string name="SnackMessageCreation">On va ajouter une tâche!</string>
+    <string name="SnackMessageDeconnexion">Déconnexion réussie!</string>
+    <string name="Creation">Création</string>
+</resources>

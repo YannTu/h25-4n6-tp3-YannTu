@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="NomUtilisateur">Username</string>
+    <string name="MotPasse">Password</string>
+    <string name="ConfirmerMotPasse">Confirm Password</string>
+    <string name="Connexion">Login</string>
+    <string name="Inscription">Sign in</string>
+    <string name="DateEcheance">Due date</string>
+    <string name="AvancementTache">Progress of the task : </string>
+    <string name="TempsEcoule">Time elapsed between creaion date and due date : </string>
+    <string name="ModifAvancementTache">Update the progress of the task</string>
+    <string name="ModifAvancement">Update progress</string>
+    <string name="NomTache">Task\'s name</string>
+    <string name="CreerTache">Create task</string>
+    <string name="Accueil">Home</string>
+    <string name="AjoutTache">Add task</string>
+    <string name="Deconnexion">Log out</string>
+    <string name="SelectionnerDate">Select Date</string>
+    <string name="SnackMessageAccueil">Let\'s go to Home!</string>
+    <string name="SnackMessageCreation">Let\'s add a task!</string>
+    <string name="SnackMessageDeconnexion">Successful log out!</string>
+    <string name="Creation">Creation</string>
+
+</resources>
