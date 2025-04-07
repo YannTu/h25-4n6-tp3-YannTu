@@ -7,7 +7,7 @@
     <string name="Inscription">Inscription</string>
     <string name="DateEcheance">Date d\'échéance</string>
     <string name="AvancementTache">Avancement de la tâche : </string>
-    <string name="TempsEcoule">Temps écoulé entre la date de création et la date d\'échéance : </string>
+    <string name="TempsEcoule">Temps écoulé : </string>
     <string name="ModifAvancementTache">Modification de l\'avancement de la tâche</string>
     <string name="ModifAvancement">Modifier l\'avancement</string>
     <string name="NomTache">Nom de la tâche</string>

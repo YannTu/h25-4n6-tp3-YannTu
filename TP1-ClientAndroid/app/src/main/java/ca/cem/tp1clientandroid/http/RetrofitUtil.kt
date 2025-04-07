@@ -15,7 +15,7 @@ object RetrofitUtil {
                 .addConverterFactory(ScalarsConverterFactory.create())
                 .addConverterFactory(GsonConverterFactory.create(CustomGson.getIt()))
                 .client(client())
-                .baseUrl("https://kmb-server-xc5v.onrender.com/"/*"http://10.0.2.2:8080/"*/)
+                .baseUrl(/*"https://kmb-server-xc5v.onrender.com/"*/"http://10.0.2.2:8080/")
                 .build()
             instance = retrofit.create<Service?>(Service::class.java)
             return instance!!

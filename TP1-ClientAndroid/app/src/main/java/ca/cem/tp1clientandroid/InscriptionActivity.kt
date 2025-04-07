@@ -3,6 +3,7 @@ package ca.cem.tp1clientandroid
 import android.content.Intent
 import android.os.Bundle
 import android.util.Log
+import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import ca.cem.tp1clientandroid.databinding.ActivityInscriptionBinding
 import ca.cem.tp1clientandroid.http.RetrofitUtil
@@ -26,16 +27,17 @@ class InscriptionActivity : AppCompatActivity() {
         binding.btnInscription.setOnClickListener {
             val service = RetrofitUtil.get()
             var request = SignupRequest()
-            if(binding.inputMotDePasse.text.toString() != binding.inputConfirmationMotDePasse.text.toString()) {
-                Snackbar.make(binding.root, "Les mots de passe ne correspondent pas", Snackbar.LENGTH_LONG).show()
+            if(binding.inputMotDePasse.text.toString() != binding.editTextConfirmationMotDePasse.text.toString()) {
+                binding.inputConfirmationMotDePasse.error = "Les mots de passe ne correspondent pas"
+                binding.inputConfirmationMotDePasse.requestFocus()
                 return@setOnClickListener
             }
             request.username = binding.inputNom.text.toString()
             request.password = binding.inputMotDePasse.text.toString()
-            if(request.username == "" || request.password == "") {
+            /*if(request.username == "" || request.password == "") {
                 Snackbar.make(binding.root, "Veuillez remplir tous les champs", Snackbar.LENGTH_LONG).show()
                 return@setOnClickListener
-            }
+            }*/
             val intent = Intent(this, AccueilActivity::class.java)
             service.signup(request).enqueue(object : Callback<SigninResponse> {
                 override fun onResponse(
@@ -49,14 +51,21 @@ class InscriptionActivity : AppCompatActivity() {
                         Log.i("RETROFIT", resultat.username.toString())
                         startActivity(intent)
                     } else {
-                        Log.e("RETROFIT", response.toString())
-                        binding.tvMessage.text = response.toString()
+                        val errorMessage = response.errorBody()?.string()!!
+                        if (errorMessage.contains("UsernameTooShort")) {
+
+                        } else if (errorMessage.contains("PasswordTooShort")) {
+
+                        } else if (errorMessage.contains("UsernameAlreadyTaken")) {
+
+                        }
+                        Log.e("RETROFIT", errorMessage)
                     }
                 }
 
                 override fun onFailure(call: Call<SigninResponse>, t: Throwable) {
                     Log.e("RETROFIT", t.message!!)
-                    binding.tvMessage.text = t.message!!
+                    Toast.makeText(this@InscriptionActivity, "Échec de la connection au serveur", Toast.LENGTH_LONG).show()
                 }
             })
         }

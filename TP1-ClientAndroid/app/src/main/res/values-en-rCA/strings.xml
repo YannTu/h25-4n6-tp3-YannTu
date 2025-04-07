@@ -7,7 +7,7 @@
     <string name="Inscription">Sign in</string>
     <string name="DateEcheance">Due date</string>
     <string name="AvancementTache">Progress of the task : </string>
-    <string name="TempsEcoule">Time elapsed between creaion date and due date : </string>
+    <string name="TempsEcoule">Time spent : </string>
     <string name="ModifAvancementTache">Update the progress of the task</string>
     <string name="ModifAvancement">Update progress</string>
     <string name="NomTache">Task\'s name</string>
