@@ -20,4 +20,12 @@
     <string name="SnackMessageCreation">On va ajouter une tâche!</string>
     <string name="SnackMessageDeconnexion">Déconnexion réussie!</string>
     <string name="Creation">Création</string>
+    <string name="MotsDePasseCorrespondentPas">Les mots de passe ne correspondent pas</string>
+    <string name="ChampsVide">Veuillez remplir tous les champs</string>
+    <string name="NomCourt">Le nom d\'utilisateur doit contenir au moins 2 caractères</string>
+    <string name="MotDePasseCourt">Le mot de passe doit contenir au moins 4 caractères</string>
+    <string name="NomPris">Le nom d\'utilisateur est déjà pris</string>
+    <string name="EchecConnection">Échec de la connection au serveur</string>
+    <string name="Reseau">Veuillez vous reconnectez au réseau</string>
+
 </resources>

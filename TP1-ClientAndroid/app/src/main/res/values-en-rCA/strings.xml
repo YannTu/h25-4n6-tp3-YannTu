@@ -20,5 +20,12 @@
     <string name="SnackMessageCreation">Let\'s add a task!</string>
     <string name="SnackMessageDeconnexion">Successful log out!</string>
     <string name="Creation">Creation</string>
+    <string name="MotsDePasseCorrespondentPas">The passwords don\'t match correctly</string>
+    <string name="ChampsVide">Please fill in all fields</string>
+    <string name="NomCourt">Username must contain at least 2 characters</string>
+    <string name="MotDePasseCourt">Password must contain at least 4 characters</string>
+    <string name="NomPris">Username already taken</string>
+    <string name="EchecConnection">Server connection failed</string>
+    <string name="Reseau">Please reconnect to the network</string>
 
 </resources>

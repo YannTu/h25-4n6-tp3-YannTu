@@ -27,17 +27,16 @@ class InscriptionActivity : AppCompatActivity() {
         binding.btnInscription.setOnClickListener {
             val service = RetrofitUtil.get()
             var request = SignupRequest()
-            if(binding.inputMotDePasse.text.toString() != binding.editTextConfirmationMotDePasse.text.toString()) {
-                binding.inputConfirmationMotDePasse.error = "Les mots de passe ne correspondent pas"
-                binding.inputConfirmationMotDePasse.requestFocus()
+            if(binding.inputMotDePasse.text.toString() != binding.inputConfirmationMotDePasse.text.toString()) {
+                binding.inputConfirmationMotDePasse.error = getString(R.string.MotsDePasseCorrespondentPas)
                 return@setOnClickListener
             }
             request.username = binding.inputNom.text.toString()
             request.password = binding.inputMotDePasse.text.toString()
-            /*if(request.username == "" || request.password == "") {
-                Snackbar.make(binding.root, "Veuillez remplir tous les champs", Snackbar.LENGTH_LONG).show()
+            if(request.username == "" || request.password == "") {
+                Snackbar.make(binding.root, getString(R.string.ChampsVide), Snackbar.LENGTH_LONG).show()
                 return@setOnClickListener
-            }*/
+            }
             val intent = Intent(this, AccueilActivity::class.java)
             service.signup(request).enqueue(object : Callback<SigninResponse> {
                 override fun onResponse(
@@ -53,11 +52,11 @@ class InscriptionActivity : AppCompatActivity() {
                     } else {
                         val errorMessage = response.errorBody()?.string()!!
                         if (errorMessage.contains("UsernameTooShort")) {
-
+                            binding.inputNom.error = getString(R.string.NomCourt)
                         } else if (errorMessage.contains("PasswordTooShort")) {
-
+                            binding.inputMotDePasse.error = getString(R.string.MotDePasseCourt)
                         } else if (errorMessage.contains("UsernameAlreadyTaken")) {
-
+                            binding.inputNom.error = getString(R.string.NomPris)
                         }
                         Log.e("RETROFIT", errorMessage)
                     }
@@ -65,7 +64,7 @@ class InscriptionActivity : AppCompatActivity() {
 
                 override fun onFailure(call: Call<SigninResponse>, t: Throwable) {
                     Log.e("RETROFIT", t.message!!)
-                    Toast.makeText(this@InscriptionActivity, "Échec de la connection au serveur", Toast.LENGTH_LONG).show()
+                    Toast.makeText(this@InscriptionActivity, getString(R.string.EchecConnection), Toast.LENGTH_LONG).show()
                 }
             })
         }

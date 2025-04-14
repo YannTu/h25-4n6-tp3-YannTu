@@ -1,10 +1,14 @@
 package ca.cem.tp1clientandroid
 
 import android.annotation.SuppressLint
+import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
 import android.os.Bundle
 import android.util.Log
+import android.view.Menu
 import android.view.MenuItem
 import androidx.appcompat.app.ActionBarDrawerToggle
 import androidx.appcompat.app.AppCompatActivity
@@ -26,6 +30,7 @@ class AccueilActivity : AppCompatActivity() {
     private lateinit var binding: ActivityAccueilBinding
     private lateinit var adapter: TacheAdapter
     private lateinit var actionBarDrawerToggle: ActionBarDrawerToggle
+    private lateinit var snackbar: Snackbar
 
     override fun onCreate(savedInstanceState: Bundle?) {
         title = resources.getString(R.string.Accueil)
@@ -111,7 +116,14 @@ class AccueilActivity : AppCompatActivity() {
         if (actionBarDrawerToggle.onOptionsItemSelected(item)) {
             return true
         }
-        return super.onOptionsItemSelected(item)
+        return when (item.itemId) {
+            R.id.action_reload -> {
+                fillRecycler()
+                snackbar.dismiss()
+                true
+            }
+            else -> super.onOptionsItemSelected(item)
+        }
     }
 
     override fun onPostCreate(savedInstanceState: Bundle?) {
@@ -136,6 +148,10 @@ class AccueilActivity : AppCompatActivity() {
     }
 
     private fun fillRecycler() {
+        if (!isNetworkAvailable()) {
+            snackbar = Snackbar.make(binding.root, "Veuillez vous reconnectez au réseau", Snackbar.LENGTH_INDEFINITE).apply { show() }
+            return
+        }
         RetrofitUtil.get().getList().enqueue(object : Callback<List<HomeItemResponse>> {
             override fun onResponse(call: Call<List<HomeItemResponse>>, response: Response<List<HomeItemResponse>>) {
                 if (response.isSuccessful) {
@@ -143,13 +159,27 @@ class AccueilActivity : AppCompatActivity() {
                     adapter.submitList(response.body())
                     Log.i("RETROFIT", Gson().toJson(adapter.currentList))
                 } else {
-                    println("Response error: ${response.errorBody()?.string()}")
+                    println("RETROFIT error: ${response.errorBody()?.string()}")
                 }
             }
 
             override fun onFailure(call: Call<List<HomeItemResponse>>, t: Throwable) {
-                Log.e("RETROFIT", t.message!!)
+                Log.e("RETROFIT", getString(R.string.EchecConnection), t)
             }
         })
+    }
+
+    private fun isNetworkAvailable(): Boolean {
+        val connectivityManager =
+            getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
+        val network = connectivityManager.activeNetwork ?: return false
+        val capabilities =
+            connectivityManager.getNetworkCapabilities(network) ?: return false
+        return capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+    }
+
+    override fun onCreateOptionsMenu(menu: Menu?): Boolean {
+        menuInflater.inflate(R.menu.menu_accueil, menu)
+        return true
     }
 }
