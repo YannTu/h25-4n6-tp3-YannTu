@@ -27,5 +27,11 @@
     <string name="NomPris">Le nom d\'utilisateur est déjà pris</string>
     <string name="EchecConnection">Échec de la connection au serveur</string>
     <string name="Reseau">Veuillez vous reconnectez au réseau</string>
+    <string name="ChargementConnexion">Connexion en cours...</string>
+    <string name="ChargementInscription">Inscription en cours...</string>
+    <string name="ChargementModification">Modification en cours...</string>
+    <string name="ChargementCreation">Création de la tâche en cours...</string>
+    <string name="ChargementDeconnexion">Déconnexion en cours...</string>
+
 
 </resources>

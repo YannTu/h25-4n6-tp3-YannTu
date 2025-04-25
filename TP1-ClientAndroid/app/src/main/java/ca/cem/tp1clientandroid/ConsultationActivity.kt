@@ -6,6 +6,7 @@ import android.os.Bundle
 import android.util.Log
 import android.view.MenuItem
 import android.widget.SeekBar
+import android.widget.TextView
 import androidx.appcompat.app.ActionBarDrawerToggle
 import androidx.appcompat.app.AppCompatActivity
 import ca.cem.tp1clientandroid.databinding.ActivityConsultationBinding
@@ -23,6 +24,7 @@ class ConsultationActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityConsultationBinding
     private lateinit var actionBarDrawerToggle: ActionBarDrawerToggle
+    private var progressDialog: android.app.Dialog? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         title = "Consultation"
@@ -63,6 +65,8 @@ class ConsultationActivity : AppCompatActivity() {
                         val newProgress = binding.seekBarAvancement.progress
 
                         if (newProgress in 0..100) {
+                            binding.btnModifierAvancement.isEnabled = false
+                            showLoadingDialog(true, getString(R.string.ChargementModification))
                             service.getProgress(tache.id, newProgress).enqueue(object : Callback<String> {
                                 override fun onResponse(
                                     call: Call<String>,
@@ -76,10 +80,14 @@ class ConsultationActivity : AppCompatActivity() {
                                         Log.e("RETROFIT", response.errorBody().toString())
                                         binding.tvMessage.text = response.errorBody().toString()
                                     }
+                                    binding.btnModifierAvancement.isEnabled = true
+                                    showLoadingDialog(false, "")
                                 }
 
                                 override fun onFailure(call: Call<String>, t: Throwable) {
                                     Log.e("RETROFIT", t.message!!)
+                                    binding.btnModifierAvancement.isEnabled = true
+                                    showLoadingDialog(false, "")
                                 }
                             })
                         }
@@ -133,6 +141,7 @@ class ConsultationActivity : AppCompatActivity() {
                     val intent = Intent(this, ConnexionActivity::class.java)
                     intent.putExtra("snackbar_message", resources.getString(R.string.SnackMessageDeconnexion))
                     val service = RetrofitUtil.get()
+                    showLoadingDialog(true, getString(R.string.ChargementDeconnexion))
                     service.signout().enqueue(object : Callback<String> {
                         override fun onResponse(
                             call: Call<String>,
@@ -143,12 +152,14 @@ class ConsultationActivity : AppCompatActivity() {
                                 startActivity(intent)
                             } else {
                                 println("Response error: ${response.errorBody()?.string()}")
+                                showLoadingDialog(false, "")
                             }
                         }
 
                         override fun onFailure(call: Call<String>, t: Throwable) {
                             Log.e("RETROFIT", t.message!!)
                             Snackbar.make(binding.root, t.message!! , Snackbar.LENGTH_LONG).show()
+                            showLoadingDialog(false, "")
                         }
                     })
                 }
@@ -172,5 +183,20 @@ class ConsultationActivity : AppCompatActivity() {
     override fun onConfigurationChanged(newConfig: Configuration) {
         actionBarDrawerToggle.onConfigurationChanged(newConfig)
         super.onConfigurationChanged(newConfig)
+    }
+
+    private fun showLoadingDialog(isLoading: Boolean, message: String) {
+        if (isLoading) {
+            if (progressDialog == null) {
+                progressDialog = android.app.Dialog(this).apply {
+                    setContentView(R.layout.dialog_progress)
+                    setCancelable(false)
+                }
+            }
+            progressDialog?.findViewById<TextView>(R.id.tvMessage)?.text = message
+            progressDialog?.show()
+        } else {
+            progressDialog?.dismiss()
+        }
     }
 }

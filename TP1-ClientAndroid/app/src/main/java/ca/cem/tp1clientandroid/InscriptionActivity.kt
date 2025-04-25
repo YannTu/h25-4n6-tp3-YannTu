@@ -3,6 +3,7 @@ package ca.cem.tp1clientandroid
 import android.content.Intent
 import android.os.Bundle
 import android.util.Log
+import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import ca.cem.tp1clientandroid.databinding.ActivityInscriptionBinding
@@ -18,6 +19,7 @@ import retrofit2.Response
 class InscriptionActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityInscriptionBinding
+    private var progressDialog: android.app.Dialog? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         title = resources.getString(R.string.Inscription)
@@ -38,6 +40,8 @@ class InscriptionActivity : AppCompatActivity() {
                 return@setOnClickListener
             }
             val intent = Intent(this, AccueilActivity::class.java)
+            binding.btnInscription.isEnabled = false
+            showLoadingDialog(true)
             service.signup(request).enqueue(object : Callback<SigninResponse> {
                 override fun onResponse(
                     call: Call<SigninResponse>,
@@ -59,14 +63,33 @@ class InscriptionActivity : AppCompatActivity() {
                             binding.inputNom.error = getString(R.string.NomPris)
                         }
                         Log.e("RETROFIT", errorMessage)
+                        binding.btnInscription.isEnabled = true
+                        showLoadingDialog(false)
                     }
                 }
 
                 override fun onFailure(call: Call<SigninResponse>, t: Throwable) {
                     Log.e("RETROFIT", t.message!!)
                     Toast.makeText(this@InscriptionActivity, getString(R.string.EchecConnection), Toast.LENGTH_LONG).show()
+                    binding.btnInscription.isEnabled = true
+                    showLoadingDialog(false)
                 }
             })
+        }
+    }
+
+    private fun showLoadingDialog(isLoading: Boolean) {
+        if (isLoading) {
+            if (progressDialog == null) {
+                progressDialog = android.app.Dialog(this).apply {
+                    setContentView(R.layout.dialog_progress)
+                    setCancelable(false)
+                }
+            }
+            progressDialog?.findViewById<TextView>(R.id.tvMessage)?.text = getString(R.string.ChargementInscription)
+            progressDialog?.show()
+        } else {
+            progressDialog?.dismiss()
         }
     }
 }

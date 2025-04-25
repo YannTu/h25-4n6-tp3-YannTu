@@ -27,5 +27,11 @@
     <string name="NomPris">Username already taken</string>
     <string name="EchecConnection">Server connection failed</string>
     <string name="Reseau">Please reconnect to the network</string>
+    <string name="ChargementConnexion">Login in progress...</string>
+    <string name="ChargementInscription">Sign In in progress...</string>
+    <string name="ChargementModification">Update in progress...</string>
+    <string name="ChargementCreation">Task\'s creation in progress...</string>
+    <string name="ChargementDeconnexion">Log out in progress...</string>
+
 
 </resources>

@@ -6,6 +6,7 @@ import android.content.res.Configuration
 import android.os.Bundle
 import android.util.Log
 import android.view.MenuItem
+import android.widget.TextView
 import androidx.appcompat.app.ActionBarDrawerToggle
 import androidx.appcompat.app.AppCompatActivity
 import ca.cem.tp1clientandroid.databinding.ActivityCreationBinding
@@ -23,6 +24,7 @@ class CreationActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityCreationBinding
     private lateinit var actionBarDrawerToggle: ActionBarDrawerToggle
+    private var progressDialog: android.app.Dialog? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         title = resources.getString(R.string.Creation)
@@ -35,6 +37,8 @@ class CreationActivity : AppCompatActivity() {
             showDatePickerDialog()
         }
         binding.btnCreer.setOnClickListener {
+            binding.btnCreer.isEnabled = false
+            showLoadingDialog(true, getString(R.string.ChargementCreation))
             val service = RetrofitUtil.get()
             val tache: AddTaskRequest = AddTaskRequest()
             tache.name = binding.inputNomTache.text.toString()
@@ -53,12 +57,16 @@ class CreationActivity : AppCompatActivity() {
                     } else {
                         Log.e("RETROFIT", response.toString())
                         binding.tvMessage.text = response.toString()
+                        binding.btnCreer.isEnabled = true
+                        showLoadingDialog(false, "")
                     }
                 }
 
                 override fun onFailure(call: Call<String>, t: Throwable) {
                     Log.e("RETROFIT", t.message!!)
                     binding.tvMessage.text = t.message!!
+                    binding.btnCreer.isEnabled = true
+                    showLoadingDialog(false, "")
                 }
             })
         }
@@ -120,6 +128,7 @@ class CreationActivity : AppCompatActivity() {
                     val intent = Intent(this, ConnexionActivity::class.java)
                     intent.putExtra("snackbar_message", resources.getString(R.string.SnackMessageDeconnexion))
                     val service = RetrofitUtil.get()
+                    showLoadingDialog(true, getString(R.string.ChargementDeconnexion))
                     service.signout().enqueue(object : Callback<String> {
                         override fun onResponse(
                             call: Call<String>,
@@ -130,12 +139,14 @@ class CreationActivity : AppCompatActivity() {
                                 startActivity(intent)
                             } else {
                                 println("Response error: ${response.errorBody()?.string()}")
+                                showLoadingDialog(false, "")
                             }
                         }
 
                         override fun onFailure(call: Call<String>, t: Throwable) {
                             Log.i("RETROFIT", t.message!!)
                             Snackbar.make(binding.root, t.message!! , Snackbar.LENGTH_LONG).show()
+                            showLoadingDialog(false, "")
                         }
                     })
                 }
@@ -159,5 +170,20 @@ class CreationActivity : AppCompatActivity() {
     override fun onConfigurationChanged(newConfig: Configuration) {
         actionBarDrawerToggle.onConfigurationChanged(newConfig)
         super.onConfigurationChanged(newConfig)
+    }
+
+    private fun showLoadingDialog(isLoading: Boolean, message: String) {
+        if (isLoading) {
+            if (progressDialog == null) {
+                progressDialog = android.app.Dialog(this).apply {
+                    setContentView(R.layout.dialog_progress)
+                    setCancelable(false)
+                }
+            }
+            progressDialog?.findViewById<TextView>(R.id.tvMessage)?.text = message
+            progressDialog?.show()
+        } else {
+            progressDialog?.dismiss()
+        }
     }
 }

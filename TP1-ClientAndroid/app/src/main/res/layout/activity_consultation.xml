@@ -31,7 +31,6 @@
                     android:id="@+id/tvNomTache"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="Nom de la tâche"
                     android:textSize="26sp" />
 
                 <TextView
@@ -39,7 +38,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:padding="8dp"
-                    android:text="Date d'échéance"
+                    android:text="Date d'échéance :"
                     android:textSize="16sp" />
 
                 <LinearLayout
@@ -68,7 +67,6 @@
                             android:id="@+id/tvProgressTache"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="0%"
                             android:textSize="16sp" />
 
                         <ProgressBar
@@ -107,7 +105,6 @@
                             android:id="@+id/tvProgressTemps"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="0%"
                             android:textSize="16sp" />
 
                         <ProgressBar
