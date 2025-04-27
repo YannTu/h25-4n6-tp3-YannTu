@@ -21,6 +21,14 @@
                 app:spanCount="1"
                 tools:listitem="@layout/tache_item" />
 
+            <ProgressBar
+                android:id="@+id/progressBar"
+                android:layout_width="100dp"
+                android:layout_height="100dp"
+                android:layout_gravity="center"
+                style="?android:attr/progressBarStyleLarge"
+                android:visibility="gone"/>
+
         <com.google.android.material.floatingactionbutton.FloatingActionButton
             android:id="@+id/btnCreation"
             android:layout_width="match_parent"

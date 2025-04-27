@@ -35,6 +35,8 @@ class ConsultationActivity : AppCompatActivity() {
         NavHeaderBinding.bind(binding.nvTiroir.getHeaderView(0)).username.text = UsernameSession.username
         val tacheId = intent.getLongExtra("tacheId", 0)
         val service = RetrofitUtil.get()
+        binding.tache.visibility = android.view.View.GONE
+        binding.progressBar.visibility = android.view.View.VISIBLE
         service.getDetail(tacheId).enqueue(object : Callback<TaskDetailResponse> {
             override fun onResponse(
                 call: Call<TaskDetailResponse>,
@@ -97,11 +99,15 @@ class ConsultationActivity : AppCompatActivity() {
                     binding.tvNomTache.text = "Tâche non trouvée"
                     binding.tvMessage.text = response.errorBody().toString()
                 }
+                binding.tache.visibility = android.view.View.VISIBLE
+                binding.progressBar.visibility = android.view.View.GONE
             }
 
             override fun onFailure(call: Call<TaskDetailResponse>, t: Throwable) {
                 Log.e("RETROFIT", t.message!!)
                 binding.tvNomTache.text = t.message!!
+                binding.tache.visibility = android.view.View.VISIBLE
+                binding.progressBar.visibility = android.view.View.GONE
             }
         })
         setupDrawer()

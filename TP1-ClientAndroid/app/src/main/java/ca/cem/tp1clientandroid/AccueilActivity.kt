@@ -158,6 +158,8 @@ class AccueilActivity : AppCompatActivity() {
             snackbar = Snackbar.make(binding.root, "Veuillez vous reconnectez au réseau", Snackbar.LENGTH_INDEFINITE).apply { show() }
             return
         }
+        binding.rvTacheAdapter.visibility = android.view.View.GONE
+        binding.progressBar.visibility = android.view.View.VISIBLE
         RetrofitUtil.get().getList().enqueue(object : Callback<List<HomeItemResponse>> {
             override fun onResponse(call: Call<List<HomeItemResponse>>, response: Response<List<HomeItemResponse>>) {
                 if (response.isSuccessful) {
@@ -167,10 +169,14 @@ class AccueilActivity : AppCompatActivity() {
                 } else {
                     println("RETROFIT error: ${response.errorBody()?.string()}")
                 }
+                binding.rvTacheAdapter.visibility = android.view.View.VISIBLE
+                binding.progressBar.visibility = android.view.View.GONE
             }
 
             override fun onFailure(call: Call<List<HomeItemResponse>>, t: Throwable) {
                 Log.e("RETROFIT", getString(R.string.EchecConnection), t)
+                binding.rvTacheAdapter.visibility = android.view.View.VISIBLE
+                binding.progressBar.visibility = android.view.View.GONE
             }
         })
     }
