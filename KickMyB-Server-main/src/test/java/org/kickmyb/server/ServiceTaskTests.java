@@ -5,6 +5,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.kickmyb.server.account.BadCredentialsException;
 import org.kickmyb.server.account.MUser;
 import org.kickmyb.server.account.ServiceAccount;
+import org.kickmyb.server.task.MTask;
 import org.kickmyb.server.task.ServiceTask;
 import org.kickmyb.transfer.AddTaskRequest;
 import org.kickmyb.transfer.SignupRequest;
@@ -150,5 +151,103 @@ class ServiceTaskTests {
         }
         // on vérifie que la tâche 2 n'a pas été ajoutée
         assertEquals(1, serviceTask.home(alice.id).size());
+    }
+
+    @Test
+    void testSuppressionTacheIdCorrect() throws ServiceTask.Empty, ServiceTask.TooShort, ServiceTask.Existing,
+            ServiceAccount.UsernameTooShort, ServiceAccount.PasswordTooShort,
+            ServiceAccount.UsernameAlreadyTaken, BadCredentialsException {
+
+        // Créer un utilisateur Alice
+        SignupRequest req = new SignupRequest();
+        req.username = "alice";
+        req.password = "Passw0rd!";
+        serviceAccount.signup(req);
+
+        // Récupérer Alice
+        MUser alice = serviceTask.userFromUsername("alice");
+
+        // Ajouter une tâche à Alice
+        AddTaskRequest addTaskRequest = new AddTaskRequest();
+        addTaskRequest.name = "Tâche 1";
+        addTaskRequest.deadline = Date.from(new Date().toInstant().plusSeconds(3600));
+        serviceTask.addOne(addTaskRequest, alice);
+
+        // Vérifier que la tâche a été ajoutée
+        alice = serviceTask.userFromUsername("alice"); // Re-récupérer Alice
+        assertEquals(1, serviceTask.home(alice.id).size());
+
+        // Supprimer la tâche
+        MTask task = alice.tasks.get(0);
+        serviceTask.deleteTask(task.id, alice);
+
+        // Vérifier que la tâche a été supprimée
+        alice = serviceTask.userFromUsername("alice"); // Re-récupérer Alice
+        assertEquals(0, serviceTask.home(alice.id).size());
+    }
+
+    @Test
+    void testSuppressionTacheIdIncorrect() throws ServiceAccount.UsernameTooShort, ServiceAccount.PasswordTooShort,
+            ServiceAccount.UsernameAlreadyTaken, BadCredentialsException {
+
+        // Créer un utilisateur Alice
+        SignupRequest req = new SignupRequest();
+        req.username = "alice";
+        req.password = "Passw0rd!";
+        serviceAccount.signup(req);
+
+        // Récupérer Alice
+        MUser alice = serviceTask.userFromUsername("alice");
+
+        // Essayer de supprimer une tâche avec un ID incorrect
+        try {
+            serviceTask.deleteTask(999L, alice);
+            fail("Une exception aurait dû être levée pour un ID incorrect.");
+        } catch (IllegalArgumentException e) {
+            assertEquals("Task not found", e.getMessage());
+        }
+    }
+
+    @Test
+    void testControleAccesSuppressionTache() throws ServiceTask.Empty, ServiceTask.TooShort, ServiceTask.Existing,
+            ServiceAccount.UsernameTooShort, ServiceAccount.PasswordTooShort,
+            ServiceAccount.UsernameAlreadyTaken, BadCredentialsException {
+
+        // Créer Alice
+        SignupRequest reqAlice = new SignupRequest();
+        reqAlice.username = "alice";
+        reqAlice.password = "Passw0rd!";
+        serviceAccount.signup(reqAlice);
+
+        // Récupérer Alice
+        MUser alice = serviceTask.userFromUsername("alice");
+
+        // Ajouter une tâche à Alice
+        AddTaskRequest addTaskRequest = new AddTaskRequest();
+        addTaskRequest.name = "Tâche 1";
+        addTaskRequest.deadline = Date.from(new Date().toInstant().plusSeconds(3600));
+        serviceTask.addOne(addTaskRequest, alice);
+
+        // Vérifier que la tâche a été ajoutée
+        alice = serviceTask.userFromUsername("alice"); // Re-récupérer Alice
+        assertEquals(1, serviceTask.home(alice.id).size());
+
+        // Créer Bob
+        SignupRequest reqBob = new SignupRequest();
+        reqBob.username = "bob";
+        reqBob.password = "Passw0rd!";
+        serviceAccount.signup(reqBob);
+
+        // Récupérer Bob
+        MUser bob = serviceTask.userFromUsername("bob");
+
+        // Essayer de supprimer la tâche d'Alice avec Bob
+        MTask task = alice.tasks.get(0);
+        try {
+            serviceTask.deleteTask(task.id, bob);
+            fail("Une exception aurait dû être levée pour un contrôle d'accès.");
+        } catch (SecurityException e) {
+            assertEquals("User does not own this task", e.getMessage());
+        }
     }
 }

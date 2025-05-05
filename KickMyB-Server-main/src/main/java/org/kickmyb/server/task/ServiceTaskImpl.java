@@ -180,4 +180,15 @@ public class ServiceTaskImpl implements ServiceTask {
         return response;
     }
 
+    @Override
+    public void deleteTask(Long taskID, MUser user) {
+        MUser refreshedUser = repoUser.findById(user.id).orElseThrow(() -> new IllegalArgumentException("User not found"));
+        MTask task = repo.findById(taskID).orElseThrow(() -> new IllegalArgumentException("Task not found"));
+        if (!refreshedUser.tasks.contains(task)) {
+            throw new SecurityException("User does not own this task");
+        }
+        refreshedUser.tasks.remove(task);
+        repoUser.save(refreshedUser);
+        repo.delete(task);
+    }
 }
