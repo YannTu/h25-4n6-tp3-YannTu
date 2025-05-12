@@ -1,6 +1,7 @@
 package org.kickmyb.server.task;
 
 import org.joda.time.DateTime;
+import org.jsoup.safety.Whitelist;
 import org.kickmyb.server.account.MUser;
 import org.kickmyb.server.account.MUserRepository;
 import org.kickmyb.transfer.*;
@@ -11,6 +12,9 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+
+import org.jsoup.Jsoup;
+
 
 @Component
 @Transactional
@@ -32,8 +36,8 @@ public class ServiceTaskImpl implements ServiceTask {
 
     @Override
     public TaskDetailResponse detail(Long id, MUser user) {
-        //MTask element = user.tasks.stream().filter(elt -> elt.id == id).findFirst().get();
-        MTask element = repo.findById(id).get();
+        MTask element = user.tasks.stream().filter(elt -> elt.id == id).findFirst().get();
+        //MTask element = repo.findById(id).get();
         TaskDetailResponse response = new TaskDetailResponse();
         response.name = element.name;
         response.id = element.id;
@@ -66,7 +70,7 @@ public class ServiceTaskImpl implements ServiceTask {
         }
         // tout est beau, on crée
         MTask t = new MTask();
-        t.name = req.name;
+        t.name = Jsoup.clean(req.name, Whitelist.simpleText());
         t.creationDate = DateTime.now().toDate();
         if (req.deadline == null) {
             t.deadline = DateTime.now().plusDays(7).toDate();
@@ -181,14 +185,10 @@ public class ServiceTaskImpl implements ServiceTask {
     }
 
     @Override
-    public void deleteTask(Long taskID, MUser user) {
-        MUser refreshedUser = repoUser.findById(user.id).orElseThrow(() -> new IllegalArgumentException("User not found"));
-        MTask task = repo.findById(taskID).orElseThrow(() -> new IllegalArgumentException("Task not found"));
-        if (!refreshedUser.tasks.contains(task)) {
-            throw new SecurityException("User does not own this task");
-        }
-        refreshedUser.tasks.remove(task);
-        repoUser.save(refreshedUser);
+    public void deleteTask(Long id, MUser user) {
+        MTask task = user.tasks.stream().filter(elt -> elt.id == id).findFirst().orElseThrow(() -> new IllegalArgumentException("Task not found"));
+        user.tasks.remove(task);
+        repoUser.save(user);
         repo.delete(task);
     }
 }

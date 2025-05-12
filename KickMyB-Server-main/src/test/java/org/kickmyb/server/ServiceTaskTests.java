@@ -242,12 +242,16 @@ class ServiceTaskTests {
         MUser bob = serviceTask.userFromUsername("bob");
 
         // Essayer de supprimer la tâche d'Alice avec Bob
-        MTask task = alice.tasks.get(0);
+        MTask task = alice.tasks.stream().findFirst().orElseThrow(() -> new IllegalStateException("Tâche non trouvée"));
+        SecurityException exception = null;
         try {
             serviceTask.deleteTask(task.id, bob);
             fail("Une exception aurait dû être levée pour un contrôle d'accès.");
         } catch (SecurityException e) {
-            assertEquals("User does not own this task", e.getMessage());
+            exception = e;
         }
+
+        // Vérifier qu'une exception de sécurité est levée
+        assertEquals("User does not own this task", exception.getMessage());
     }
 }
