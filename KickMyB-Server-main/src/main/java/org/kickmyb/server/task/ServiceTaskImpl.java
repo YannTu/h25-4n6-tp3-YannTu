@@ -186,7 +186,7 @@ public class ServiceTaskImpl implements ServiceTask {
 
     @Override
     public void deleteTask(Long id, MUser user) {
-        MTask task = user.tasks.stream().filter(elt -> elt.id == id).findFirst().orElseThrow(() -> new IllegalArgumentException("Task not found"));
+        MTask task = user.tasks.stream().filter(elt -> elt.id.equals(id)).findFirst().orElseThrow(() -> new IllegalArgumentException("Task with ID " + id + " not found in user's task list."));
         user.tasks.remove(task);
         repoUser.save(user);
         repo.delete(task);
