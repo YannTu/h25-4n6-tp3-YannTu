@@ -58,8 +58,8 @@ class CreationActivity : AppCompatActivity() {
                         Log.e("RETROFIT", response.toString())
                         binding.tvMessage.text = response.toString()
                         binding.btnCreer.isEnabled = true
-                        showLoadingDialog(false, "")
                     }
+                    showLoadingDialog(false, "")
                 }
 
                 override fun onFailure(call: Call<String>, t: Throwable) {
@@ -139,8 +139,8 @@ class CreationActivity : AppCompatActivity() {
                                 startActivity(intent)
                             } else {
                                 println("Response error: ${response.errorBody()?.string()}")
-                                showLoadingDialog(false, "")
                             }
+                            showLoadingDialog(false, "")
                         }
 
                         override fun onFailure(call: Call<String>, t: Throwable) {

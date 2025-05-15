@@ -1,19 +1,22 @@
 package ca.cem.tp1clientandroid
 
-import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
+import android.graphics.Canvas
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.os.Bundle
 import android.util.Log
 import android.view.Menu
 import android.view.MenuItem
+import android.view.View
 import android.widget.TextView
 import androidx.appcompat.app.ActionBarDrawerToggle
 import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.DividerItemDecoration
+import androidx.recyclerview.widget.ItemTouchHelper
+import androidx.recyclerview.widget.RecyclerView
 import ca.cem.tp1clientandroid.adapters.TacheAdapter
 import ca.cem.tp1clientandroid.databinding.ActivityAccueilBinding
 import ca.cem.tp1clientandroid.databinding.NavHeaderBinding
@@ -21,7 +24,6 @@ import ca.cem.tp1clientandroid.http.RetrofitUtil
 import com.google.android.material.snackbar.Snackbar
 import com.google.gson.Gson
 import org.kickmyb.transfer.HomeItemResponse
-import org.kickmyb.transfer.SigninResponse
 import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
@@ -53,6 +55,7 @@ class AccueilActivity : AppCompatActivity() {
 
         setupDrawer()
         setupRecycler()
+        setupSwipeToDelete()
         fillRecycler()
     }
 
@@ -101,8 +104,8 @@ class AccueilActivity : AppCompatActivity() {
                                 startActivity(intent)
                             } else {
                                 println("Response error: ${response.errorBody()?.string()}")
-                                showLoadingDialog(false, "")
                             }
+                            showLoadingDialog(false, "")
                         }
 
                         override fun onFailure(call: Call<String>, t: Throwable) {
@@ -143,7 +146,9 @@ class AccueilActivity : AppCompatActivity() {
     }
 
     private fun setupRecycler() {
-        adapter = TacheAdapter()
+        adapter = TacheAdapter { taskId ->
+            deleteTaskFromServer(taskId)
+        }
         binding.rvTacheAdapter.adapter = adapter
         binding.rvTacheAdapter.setHasFixedSize(true)
         binding.rvTacheAdapter.addItemDecoration(
@@ -208,5 +213,77 @@ class AccueilActivity : AppCompatActivity() {
         } else {
             progressDialog?.dismiss()
         }
+    }
+
+    private fun setupSwipeToDelete() {
+        val itemTouchHelperCallback = object : ItemTouchHelper.SimpleCallback(0, ItemTouchHelper.LEFT) {
+            override fun onMove(
+                recyclerView: RecyclerView,
+                viewHolder: RecyclerView.ViewHolder,
+                target: RecyclerView.ViewHolder
+            ): Boolean {
+                return false
+            }
+
+            override fun onSwiped(viewHolder: RecyclerView.ViewHolder, direction: Int) {
+                // Prevent automatic deletion
+                adapter.notifyItemChanged(viewHolder.adapterPosition)
+            }
+
+            override fun onChildDraw(
+                c: Canvas,
+                recyclerView: RecyclerView,
+                viewHolder: RecyclerView.ViewHolder,
+                dX: Float,
+                dY: Float,
+                actionState: Int,
+                isCurrentlyActive: Boolean
+            ) {
+                if (actionState == ItemTouchHelper.ACTION_STATE_SWIPE) {
+                    val itemView = viewHolder.itemView
+                    val redSection = itemView.findViewById<View>(R.id.red_section)
+
+                    val maxSwipeDistance = dX.coerceAtLeast(-100 * resources.displayMetrics.density).coerceAtMost(0f)
+
+                    val layoutParams = redSection.layoutParams
+                    layoutParams.width = (-maxSwipeDistance).toInt()
+                    redSection.layoutParams = layoutParams
+
+                    super.onChildDraw(c, recyclerView, viewHolder, 0F, dY, actionState, isCurrentlyActive)
+                } else {
+                    super.onChildDraw(c, recyclerView, viewHolder, 0F, dY, actionState, isCurrentlyActive)
+                }
+            }
+        }
+
+        val itemTouchHelper = ItemTouchHelper(itemTouchHelperCallback)
+        itemTouchHelper.attachToRecyclerView(binding.rvTacheAdapter)
+    }
+
+    private fun deleteTaskFromServer(taskId: Long) {
+        val service = RetrofitUtil.get()
+        showLoadingDialog(true, getString(R.string.ChargementSuppression))
+        service.deleteTask(taskId).enqueue(object : Callback<String> {
+            override fun onResponse(call: Call<String>, response: Response<String>) {
+                showLoadingDialog(false, "")
+                if (response.isSuccessful) {
+                    Snackbar.make(binding.root, getString(R.string.TacheSupprimee), Snackbar.LENGTH_LONG).show()
+                    finish()
+                    startActivity(intent)
+                } else {
+                    val errorMessage = response.errorBody()?.string()!!
+                    if(errorMessage.contains("IllegalArgumentException")) {
+                        Snackbar.make(binding.root, getString(R.string.EchecSuppression), Snackbar.LENGTH_LONG).show()
+                    } else {
+                        Snackbar.make(binding.root, errorMessage, Snackbar.LENGTH_LONG).show()
+                    }
+                }
+            }
+
+            override fun onFailure(call: Call<String>, t: Throwable) {
+                showLoadingDialog(false, "")
+                Snackbar.make(binding.root, getString(R.string.EchecConnection), Snackbar.LENGTH_LONG).show()
+            }
+        })
     }
 }

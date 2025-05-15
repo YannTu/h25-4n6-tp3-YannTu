@@ -35,6 +35,8 @@
     <string name="ChargementModification">Modification en cours...</string>
     <string name="ChargementCreation">Création de la tâche en cours...</string>
     <string name="ChargementDeconnexion">Déconnexion en cours...</string>
-
+    <string name="ChargementSuppression">Suppression en cours...</string>
+    <string name="TacheSupprimee">Tâche supprimée</string>
+    <string name="EchecSuppression">Échec de la suppression de la tâche.\nVeuillez recharger la liste.</string>
 
 </resources>

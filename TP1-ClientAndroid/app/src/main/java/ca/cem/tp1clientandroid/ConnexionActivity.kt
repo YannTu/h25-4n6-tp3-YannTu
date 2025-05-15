@@ -55,8 +55,8 @@ class ConnexionActivity : AppCompatActivity() {
                         binding.tvMessage.text = response.toString()
                         binding.btnConnexion.isEnabled = true
                         binding.btnInscription.isEnabled = true
-                        showLoadingDialog(false)
                     }
+                    showLoadingDialog(false)
                 }
 
                 override fun onFailure(call: Call<SigninResponse>, t: Throwable) {

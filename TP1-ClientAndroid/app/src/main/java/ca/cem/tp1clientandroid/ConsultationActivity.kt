@@ -158,8 +158,8 @@ class ConsultationActivity : AppCompatActivity() {
                                 startActivity(intent)
                             } else {
                                 println("Response error: ${response.errorBody()?.string()}")
-                                showLoadingDialog(false, "")
                             }
+                            showLoadingDialog(false, "")
                         }
 
                         override fun onFailure(call: Call<String>, t: Throwable) {

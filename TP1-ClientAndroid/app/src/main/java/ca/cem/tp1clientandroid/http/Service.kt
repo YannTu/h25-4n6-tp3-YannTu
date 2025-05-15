@@ -8,6 +8,7 @@ import org.kickmyb.transfer.SignupRequest
 import org.kickmyb.transfer.TaskDetailResponse
 import retrofit2.Call
 import retrofit2.http.Body
+import retrofit2.http.DELETE
 import retrofit2.http.GET
 import retrofit2.http.POST
 import retrofit2.http.Path
@@ -33,4 +34,7 @@ interface Service {
 
     @GET("api/progress/{id}/{valeur}")
     fun getProgress(@Path("id") id: Long, @Path("valeur") valeur: Int): Call<String>
+
+    @DELETE("api/delete/{taskID}")
+    fun deleteTask(@Path("taskID") id: Long): Call<String>
 }

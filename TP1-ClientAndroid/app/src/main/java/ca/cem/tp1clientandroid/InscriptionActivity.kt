@@ -64,8 +64,8 @@ class InscriptionActivity : AppCompatActivity() {
                         }
                         Log.e("RETROFIT", errorMessage)
                         binding.btnInscription.isEnabled = true
-                        showLoadingDialog(false)
                     }
+                    showLoadingDialog(false)
                 }
 
                 override fun onFailure(call: Call<SigninResponse>, t: Throwable) {

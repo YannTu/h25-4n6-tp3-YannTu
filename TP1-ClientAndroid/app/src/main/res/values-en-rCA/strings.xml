@@ -32,6 +32,8 @@
     <string name="ChargementModification">Update in progress...</string>
     <string name="ChargementCreation">Task\'s creation in progress...</string>
     <string name="ChargementDeconnexion">Log out in progress...</string>
-
+    <string name="ChargementSuppression">Deletion in progress...</string>
+    <string name="TacheSupprimee">Task deleted</string>
+    <string name="EchecSuppression">Failed to delete task.\nPlease refresh the list.</string>
 
 </resources>
