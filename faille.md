@@ -27,7 +27,3 @@ En utilisant Postman, il pourra être capable d'exploiter la faille en tenant co
 9. Le pourcentageDone devrait contenir le value (13) qu'on a modifié et dans la liste d'events, on retrouvera la modification qu'on a fait à la tâche.
 
 
-(Longueur liste)
-_________
-CORRECTIF
-

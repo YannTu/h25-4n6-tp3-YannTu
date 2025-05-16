@@ -163,6 +163,7 @@ class AccueilActivity : AppCompatActivity() {
             snackbar = Snackbar.make(binding.root, "Veuillez vous reconnectez au réseau", Snackbar.LENGTH_INDEFINITE).apply { show() }
             return
         }
+        snackbar.dismiss()
         binding.rvTacheAdapter.visibility = android.view.View.GONE
         binding.progressBar.visibility = android.view.View.VISIBLE
         RetrofitUtil.get().getList().enqueue(object : Callback<List<HomeItemResponse>> {
@@ -267,8 +268,8 @@ class AccueilActivity : AppCompatActivity() {
             override fun onResponse(call: Call<String>, response: Response<String>) {
                 showLoadingDialog(false, "")
                 if (response.isSuccessful) {
-                    Snackbar.make(binding.root, getString(R.string.TacheSupprimee), Snackbar.LENGTH_LONG).show()
                     finish()
+                    intent.putExtra("snackbar_message", resources.getString(R.string.TacheSupprimee))
                     startActivity(intent)
                 } else {
                     val errorMessage = response.errorBody()?.string()!!
